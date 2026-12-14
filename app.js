@@ -21,7 +21,7 @@
 
   function setReady(value) {
     ready = value;
-    ['add-open', 'import-open', 'search', 'type-filter', 'group-families', 'collection-select', 'collection-import', 'clear-timeline'].forEach(id => { $(id).disabled = !value; });
+    ['add-open', 'import-open', 'export-csv', 'search', 'type-filter', 'group-families', 'collection-select', 'collection-import', 'clear-timeline'].forEach(id => { $(id).disabled = !value; });
   }
 
   function save(next) {
@@ -37,7 +37,7 @@
   }
 
   async function loadExample() {
-    const response = await fetch('example-data.csv');
+    const response = await fetch('starter-data.csv');
     if (!response.ok) throw new Error(`Could not load example data (HTTP ${response.status}).`);
     return TimelineData.parseCSV(await response.text());
   }
@@ -52,7 +52,14 @@
         if (!Array.isArray(parsed)) throw new Error('Saved data is not a list of entries.');
         entries = parsed.map(entry => TimelineData.validateEntry(entry));
       } else {
-        entries = await loadExample();
+        try {
+          entries = await loadExample();
+        } catch (error) {
+          setReady(true);
+          render();
+          setStatus(`Could not load example data: ${error.message} You can still add or import entries.`, true);
+          return;
+        }
       }
       setReady(true);
       setStatus('');
@@ -228,6 +235,23 @@
     importForm.reset();
     $('import-error').textContent = '';
     importDialog.showModal();
+  });
+  $('export-csv').addEventListener('click', () => {
+    try {
+      const csv = TimelineData.toCSV(entries);
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      try {
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'timeline.csv';
+        link.click();
+      } finally {
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      setStatus('CSV download started.');
+    } catch (error) {
+      setStatus(`Could not export timeline: ${error.message}`, true);
+    }
   });
   importForm.addEventListener('submit', async event => {
     event.preventDefault();

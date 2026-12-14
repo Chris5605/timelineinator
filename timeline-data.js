@@ -90,6 +90,32 @@
     return entries;
   }
 
+  function toCSV(entries) {
+    if (!entries.length) throw new Error('The timeline is empty. Add entries before exporting.');
+    const escape = value => {
+      const text = value == null ? '' : String(value);
+      return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+    };
+    const rows = entries.map((input, index) => {
+      const entry = validateEntry(input);
+      const textFields = entry.type === 'p'
+        ? [['first name', entry.firstName], ['birth surname', entry.birthName], ['married surname', entry.marriedName]]
+        : [['name', entry.name]];
+      for (const [label, value] of textFields) {
+        if (/^[\s\u0000-\u001f\u007f-\u009f\u200b-\u200d\u2060\ufeff]*[=+\-@]/u.test(value)) {
+          throw new Error(`Entry ${index + 1} (${displayName(entry)}): ${label} could be interpreted as a spreadsheet formula. Clear filters and edit this entry before exporting.`);
+        }
+      }
+      const fields = entry.type === 'p'
+        ? [entry.type, entry.firstName, entry.birthName, entry.marriedName, entry.start, entry.end]
+        : entry.type === 'e'
+          ? [entry.type, entry.name, entry.start, entry.end]
+          : [entry.type, entry.name, entry.start];
+      return fields.map(escape).join(',');
+    });
+    return `\uFEFF${rows.join('\r\n')}\r\n`;
+  }
+
   function displayName(entry) {
     if (entry.type !== 'p') return entry.name;
     const surname = entry.marriedName && entry.marriedName !== entry.birthName
@@ -141,5 +167,5 @@
       .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
   }
 
-  return { validateEntry, parseCSV, displayName, familyGroups, appendUniqueEntries };
+  return { validateEntry, parseCSV, toCSV, displayName, familyGroups, appendUniqueEntries };
 });
