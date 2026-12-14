@@ -1,4 +1,4 @@
-/* global TimelineData */
+/* global TimelineData, TimelineCollections */
 (function () {
   'use strict';
 
@@ -21,7 +21,7 @@
 
   function setReady(value) {
     ready = value;
-    ['add-open', 'import-open', 'search', 'type-filter', 'group-families'].forEach(id => { $(id).disabled = !value; });
+    ['add-open', 'import-open', 'search', 'type-filter', 'group-families', 'collection-select', 'collection-import', 'clear-timeline'].forEach(id => { $(id).disabled = !value; });
   }
 
   function save(next) {
@@ -257,6 +257,37 @@
   $('search').addEventListener('input', render);
   $('type-filter').addEventListener('change', render);
   $('group-families').addEventListener('change', render);
+  TimelineCollections.forEach(collection => {
+    const option = element('option', '', collection.name);
+    option.value = collection.id;
+    $('collection-select').append(option);
+  });
+  $('collection-select').addEventListener('change', () => {
+    const collection = TimelineCollections.find(item => item.id === $('collection-select').value);
+    $('collection-description').textContent = collection ? collection.description : '';
+  });
+  $('collection-form').addEventListener('submit', event => {
+    event.preventDefault();
+    try {
+      const collection = TimelineCollections.find(item => item.id === $('collection-select').value);
+      if (!collection) throw new Error('Choose a collection to import.');
+      const imported = TimelineData.parseCSV(collection.csv);
+      const result = TimelineData.appendUniqueEntries(entries, imported);
+      if (result.added && !save(result.entries)) return;
+      const hidden = $('search').value.trim() || $('type-filter').value !== 'all';
+      setStatus(`Added ${result.added} ${result.added === 1 ? 'entry' : 'entries'}; skipped ${result.skipped} exact ${result.skipped === 1 ? 'duplicate' : 'duplicates'}.${result.added && hidden ? ' Active filters may hide imported entries.' : ''}`);
+    } catch (error) {
+      setStatus(`Could not import collection: ${error.message}`, true);
+    }
+  });
+  $('clear-timeline').addEventListener('click', () => {
+    if (!entries.length) {
+      setStatus('The timeline is already empty.');
+      return;
+    }
+    if (!window.confirm('Delete all entries, including any hidden by filters? This cannot be undone.')) return;
+    if (save([])) setStatus('Timeline cleared.');
+  });
   $('reset-example').addEventListener('click', async () => {
     if (!window.confirm('Replace your current timeline with the example data? This cannot be undone.')) return;
     try {

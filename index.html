@@ -7,6 +7,7 @@
   <title>Timelineinator</title>
   <link rel="stylesheet" href="styles.css">
   <script defer src="timeline-data.js"></script>
+  <script defer src="collections.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -36,9 +37,17 @@
           <label><input id="group-families" type="checkbox" aria-describedby="family-note"> Group by surname</label>
           <span id="family-note" hidden>Shared surnames do not confirm family relationships.</span>
         </div>
+        <form id="collection-form" class="collection-form">
+          <label for="collection-select">Import a collection</label>
+          <select id="collection-select" required aria-describedby="collection-description">
+            <option value="">Choose a collection</option>
+          </select>
+          <button id="collection-import" class="button button-secondary" type="submit">Import</button>
+          <span id="collection-description"></span>
+        </form>
         <div id="status" class="status" role="status" aria-live="polite"></div>
         <div id="timeline" class="timeline-scroll" tabindex="0" aria-label="Timeline; scroll horizontally to explore"></div>
-        <div class="workspace-footer"><button id="reset-example" class="text-button" type="button">Restore example data</button></div>
+        <div class="workspace-footer"><button id="clear-timeline" class="text-button" type="button">Clear timeline</button><button id="reset-example" class="text-button" type="button">Restore example data</button></div>
       </section>
     </main>
   </div>

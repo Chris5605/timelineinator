@@ -1,5 +1,22 @@
 # Change log
 
+## Inventions and classic literature
+
+- Added indoor plumbing, the automobile, and sliced bread milestones to the inventions collection.
+- Added a classic literature collection of novels by publication year, with sources and import tests.
+
+## Expanded collections and timeline clearing
+
+- Expanded all three existing collections and added space exploration and inventions collections.
+- Added a confirmed action to clear every timeline entry, including entries hidden by filters.
+- Updated collection sources, usage instructions, and duplicate-import tests.
+
+## Importable collections
+
+- Added curated world events, famous people, and surprising-overlap collections with a dropdown and import button.
+- Added exact duplicate skipping and import feedback; documented collection sources and updated the local Node server command.
+- Added tests for collection data and duplicate handling.
+
 ## Simplified surname groups
 
 - Hid redundant one-person surname groups while keeping every person visible.
