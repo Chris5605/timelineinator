@@ -173,7 +173,7 @@
     editingIndex = index;
     entryForm.reset();
     $('entry-error').textContent = '';
-    $('entry-title').textContent = index === null ? 'Add an entry.' : 'Edit entry.';
+    $('entry-title').textContent = index === null ? 'Add an entry' : 'Edit entry';
     if (index !== null) {
       const entry = entries[index];
       for (const [key, value] of Object.entries(entry)) {

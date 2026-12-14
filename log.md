@@ -1,5 +1,15 @@
 # Change log
 
+## Timeline appearance
+
+- Changed event bars and their legend marker to a distinct plum color.
+- Reduced row spacing and enlarged timeline bars and single-year markers.
+
+## Simplified layout
+
+- Removed the introductory banner and decorative text, keeping the title and timeline controls together.
+- Moved the legend beside the filters and simplified the dialog headings.
+
 ## Initial application
 
 - Added a dependency-free browser app with a horizontal timeline for people, events, and things.
