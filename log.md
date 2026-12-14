@@ -1,5 +1,16 @@
 # Change log
 
+## Simplified surname groups
+
+- Hid redundant one-person surname groups while keeping every person visible.
+- Removed possible-relative suggestions and their inference rules.
+
+## Surname grouping
+
+- Added an optional surname-grouped view, with people listed under their birth and married surnames and events and things in a separate section.
+- Added explicitly tentative parent, child, and spouse suggestions based on surname and year rules.
+- Documented the inference rules and added tests for grouping and relationship boundaries.
+
 ## Timeline appearance
 
 - Changed event bars and their legend marker to a distinct plum color.

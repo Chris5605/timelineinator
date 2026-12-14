@@ -21,7 +21,7 @@
 
   function setReady(value) {
     ready = value;
-    ['add-open', 'import-open', 'search', 'type-filter'].forEach(id => { $(id).disabled = !value; });
+    ['add-open', 'import-open', 'search', 'type-filter', 'group-families'].forEach(id => { $(id).disabled = !value; });
   }
 
   function save(next) {
@@ -78,10 +78,24 @@
   function render() {
     const query = $('search').value.trim().toLowerCase();
     const filter = $('type-filter').value;
-    const visible = entries.map((entry, index) => ({ entry, index }))
+    const matches = entries.map((entry, index) => ({ entry, index }))
       .filter(({ entry }) => (filter === 'all' || entry.type === filter) &&
         `${TimelineData.displayName(entry)} ${dateLabel(entry)}`.toLowerCase().includes(query))
       .sort((a, b) => a.entry.start - b.entry.start || a.index - b.index);
+    const grouped = $('group-families').checked;
+    $('family-note').hidden = !grouped;
+    let visible = matches;
+    if (grouped) {
+      const byIndex = new Map(matches.map(item => [item.index, item]));
+      visible = [];
+      TimelineData.familyGroups(entries).forEach(group => {
+        const members = group.members.map(index => byIndex.get(index)).filter(Boolean)
+          .sort((a, b) => a.entry.start - b.entry.start || a.index - b.index);
+        members.forEach((member, position) => visible.push({ ...member, heading: position === 0 ? group.name : null }));
+      });
+      const other = matches.filter(({ entry }) => entry.type !== 'p');
+      other.forEach((item, position) => visible.push({ ...item, heading: position === 0 ? 'Events and things' : null }));
+    }
     $('entry-count').textContent = `${entries.length} ${entries.length === 1 ? 'ENTRY' : 'ENTRIES'}`;
     timeline.replaceChildren();
     if (!visible.length) {
@@ -115,7 +129,12 @@
     axis.append(axisTrack);
     scale.append(axis);
 
-    visible.forEach(({ entry, index }, rowIndex) => {
+    visible.forEach(({ entry, index, heading }, rowIndex) => {
+      if (heading) {
+        const groupHeading = element('div', 'group-heading');
+        groupHeading.append(element('span', '', heading));
+        scale.append(groupHeading);
+      }
       const row = element('div', 'timeline-row');
       const label = element('div', 'row-label');
       const info = element('div', 'row-info');
@@ -237,6 +256,7 @@
   document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => $(button.dataset.close).close()));
   $('search').addEventListener('input', render);
   $('type-filter').addEventListener('change', render);
+  $('group-families').addEventListener('change', render);
   $('reset-example').addEventListener('click', async () => {
     if (!window.confirm('Replace your current timeline with the example data? This cannot be undone.')) return;
     try {

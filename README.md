@@ -27,6 +27,7 @@ Open **http://localhost:8000** in your browser. Stop the server with `Ctrl+C` in
 - **Add:** Select **Add to timeline**, choose a type, fill in the fields, and select **Save entry**. A person needs a first name, birth surname, and birth year; a married surname and death year are optional. Leave the death year blank for someone living. Events need a name, start year, and end year. Things need a name and a year.
 - **Edit or delete:** Use the **Edit** or **Delete** controls next to an entry. Deletion asks for confirmation.
 - **Explore:** Search by displayed name or date, or filter by type. Scroll the timeline horizontally to explore its years. Entries are ordered by their starting year. People and events appear as bars; things appear as diamonds. A living person's bar extends to the current year.
+- **Group by surname:** Check **Group by surname** to group people by birth and married surnames. A person appears in both groups when both are shared with others. A one-person group is hidden if that person belongs to a shared group; if neither surname is shared, the person appears once under their birth surname. Groups are determined from the entire timeline before search and type filters are applied. Matching ignores case and repeated spaces; shared surnames do not confirm family relationships. People are ordered by birth year within each group, followed by events and things in chronological order. Uncheck the box to return to the chronological view. The checkbox resets when the page is reloaded.
 - **Import:** Select **Import CSV**, choose a file, and choose whether to append its entries or replace the timeline. Replacement asks for confirmation. The entire file is validated before any entries are added; errors include the CSV line number when applicable. Fix the file and try again if an import fails.
 - **Restore the example:** Select **Restore example data** below the timeline and confirm. This replaces the current timeline and cannot be undone.
 
@@ -58,4 +59,4 @@ With Node.js installed, run:
 node --test tests\timeline-data.test.js
 ```
 
-The tests cover the example, CSV quoting and validation, year rules, and name presentation.
+The tests cover the example, CSV quoting and validation, year rules, name presentation, and surname grouping.

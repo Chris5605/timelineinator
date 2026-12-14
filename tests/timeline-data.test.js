@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { parseCSV, validateEntry, displayName } = require('../timeline-data.js');
+const { parseCSV, validateEntry, displayName, familyGroups } = require('../timeline-data.js');
 
 test('parses the bundled example including its blank first row', () => {
   const csv = fs.readFileSync(path.join(__dirname, '..', 'example-data.csv'), 'utf8');
@@ -41,4 +41,27 @@ test('validates years and living people consistently', () => {
 test('renders names without repeating identical surnames', () => {
   assert.equal(displayName({ type: 'p', firstName: 'Lee', birthName: 'Kim', marriedName: 'Kim' }), 'Lee Kim');
   assert.equal(displayName({ type: 'p', firstName: 'Lee', birthName: 'Kim', marriedName: '' }), 'Lee Kim');
+});
+
+test('groups people under each distinct birth and married surname', () => {
+  const entries = parseCSV('p,Ada,Smith,Jones,1950,2020\np,Lee, smith ,SMITH,1980,\np,Sam,Jones,,1979,\nt,Milestone,2000', 2026);
+  assert.deepEqual(familyGroups(entries), [
+    { name: 'Jones', members: [0, 2] },
+    { name: 'Smith', members: [0, 1] }
+  ]);
+});
+
+test('hides redundant singleton groups while keeping every person', () => {
+  const entries = parseCSV([
+    'p,Ada,Unique,Smith,1950,2020',
+    'p,Lee,Smith,Rare,1980,',
+    'p,Sam,Smith,,1979,',
+    'p,Pat,Alone,Solo,1970,',
+    'p,Kim,Only,,1960,'
+  ].join('\n'), 2026);
+  assert.deepEqual(familyGroups(entries), [
+    { name: 'Alone', members: [3] },
+    { name: 'Only', members: [4] },
+    { name: 'Smith', members: [0, 1, 2] }
+  ]);
 });

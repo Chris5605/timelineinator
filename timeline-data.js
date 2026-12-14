@@ -97,5 +97,33 @@
     return `${entry.firstName} ${surname}`;
   }
 
-  return { validateEntry, parseCSV, displayName };
+  function surnameKey(name) {
+    return name.trim().replace(/\s+/g, ' ').toLowerCase();
+  }
+
+  function familyGroups(entries) {
+    const groups = new Map();
+    entries.forEach((entry, index) => {
+      if (entry.type !== 'p') return;
+      const seen = new Set();
+      [entry.birthName, entry.marriedName].forEach(name => {
+        const key = surnameKey(name);
+        if (!key || seen.has(key)) return;
+        seen.add(key);
+        if (!groups.has(key)) groups.set(key, { name: name.trim(), members: [] });
+        groups.get(key).members.push(index);
+      });
+    });
+    const sharedMembers = new Set();
+    groups.forEach(group => {
+      if (group.members.length > 1) group.members.forEach(index => sharedMembers.add(index));
+    });
+    return Array.from(groups.entries())
+      .filter(([key, group]) => group.members.length > 1 ||
+        (!sharedMembers.has(group.members[0]) && key === surnameKey(entries[group.members[0]].birthName)))
+      .map(([, group]) => group)
+      .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  }
+
+  return { validateEntry, parseCSV, displayName, familyGroups };
 });
