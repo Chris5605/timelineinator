@@ -97,6 +97,22 @@
     return `${entry.firstName} ${surname}`;
   }
 
+  function appendUniqueEntries(existing, incoming) {
+    const key = entry => JSON.stringify(entry.type === 'p'
+      ? [entry.type, entry.firstName, entry.birthName, entry.marriedName, entry.start, entry.end]
+      : [entry.type, entry.name, entry.start, entry.end]);
+    const seen = new Set(existing.map(key));
+    const added = [];
+    incoming.forEach(entry => {
+      const entryKey = key(entry);
+      if (!seen.has(entryKey)) {
+        seen.add(entryKey);
+        added.push(entry);
+      }
+    });
+    return { entries: existing.concat(added), added: added.length, skipped: incoming.length - added.length };
+  }
+
   function surnameKey(name) {
     return name.trim().replace(/\s+/g, ' ').toLowerCase();
   }
@@ -125,5 +141,5 @@
       .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
   }
 
-  return { validateEntry, parseCSV, displayName, familyGroups };
+  return { validateEntry, parseCSV, displayName, familyGroups, appendUniqueEntries };
 });
