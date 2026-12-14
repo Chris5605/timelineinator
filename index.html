@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f0">
+  <title>Timelineinator — Stories in time</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="timeline-data.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Timelineinator home"><span class="brand-mark" aria-hidden="true">✳</span> timelineinator<span class="brand-dot">.</span></a>
+      <span class="local-badge"><span aria-hidden="true"></span> YOUR PRIVATE WORKSPACE</span>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div>
+          <div class="eyebrow"><span></span> MAKE SENSE OF THE YEARS</div>
+          <h1>Every story has<br><em>a timeline.</em></h1>
+          <p>Bring people, moments, and milestones together to see how their stories overlap.</p>
+        </div>
+        <div class="intro-actions">
+          <button class="button button-secondary" id="import-open" type="button"><span aria-hidden="true">↑</span> Import CSV</button>
+          <button class="button button-primary" id="add-open" type="button"><span aria-hidden="true">＋</span> Add to timeline</button>
+        </div>
+      </section>
+
+      <section class="workspace" aria-labelledby="workspace-title">
+        <div class="workspace-heading">
+          <div>
+            <div class="eyebrow muted">YOUR COLLECTION <span class="heading-line"></span> <span id="entry-count">0 ENTRIES</span></div>
+            <h2 id="workspace-title">The big picture<span class="heading-period">.</span></h2>
+            <p>Explore the connections across time.</p>
+          </div>
+          <div class="legend" aria-label="Timeline legend">
+            <span><i class="legend-dot person-dot"></i> People</span>
+            <span><i class="legend-dot event-dot"></i> Events</span>
+            <span><i class="legend-dot thing-dot"></i> Things</span>
+          </div>
+        </div>
+        <div class="toolbar">
+          <label class="search-wrap"><span aria-hidden="true">⌕</span><span class="sr-only">Search entries</span><input id="search" type="search" placeholder="Search your timeline..."></label>
+          <label class="filter-wrap"><span class="sr-only">Filter by type</span><select id="type-filter"><option value="all">All types</option><option value="p">People</option><option value="e">Events</option><option value="t">Things</option></select></label>
+          <span class="toolbar-hint">SCROLL TO EXPLORE <span aria-hidden="true">→</span></span>
+        </div>
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+        <div id="timeline" class="timeline-scroll" tabindex="0" aria-label="Timeline; scroll horizontally to explore"></div>
+        <div class="workspace-footer"><span><span class="footer-spark">✳</span> A LITTLE PERSPECTIVE GOES A LONG WAY</span><button id="reset-example" class="text-button" type="button">Restore example data</button></div>
+      </section>
+      <footer class="page-footer"><span>MADE FOR THE STORIES THAT MATTER</span><span>YOUR DATA STAYS IN THIS BROWSER</span></footer>
+    </main>
+  </div>
+
+  <dialog id="entry-dialog">
+    <form id="entry-form">
+      <div class="dialog-heading"><div><div class="eyebrow muted">YOUR TIMELINE</div><h2 id="entry-title">Add an entry<span class="heading-period">.</span></h2></div><button class="icon-button" type="button" data-close="entry-dialog" aria-label="Close">×</button></div>
+      <p class="dialog-description">Give this chapter a place in your story.</p>
+      <label>Entry type<select id="entry-type" name="type"><option value="p">Person</option><option value="e">Event</option><option value="t">Thing</option></select></label>
+      <div id="person-fields">
+        <label>First name<input name="firstName" maxlength="200"></label>
+        <div class="form-grid"><label>Birth surname<input name="birthName" maxlength="200"></label><label>Married surname <span class="optional">(optional)</span><input name="marriedName" maxlength="200"></label></div>
+      </div>
+      <div id="name-fields" hidden><label>Name<input name="name" maxlength="200"></label></div>
+      <div class="form-grid">
+        <label><span id="start-label">Birth year</span><input name="start" type="number" min="1" max="9999" step="1" required></label>
+        <label id="end-field"><span id="end-label">Death year <span class="optional">(leave blank if living)</span></span><input name="end" type="number" min="1" max="9999" step="1"></label>
+      </div>
+      <p class="form-error" id="entry-error" role="alert"></p>
+      <div class="dialog-actions"><button class="button button-secondary" type="button" data-close="entry-dialog">Cancel</button><button class="button button-primary" type="submit">Save entry <span aria-hidden="true">→</span></button></div>
+    </form>
+  </dialog>
+
+  <dialog id="import-dialog">
+    <form id="import-form">
+      <div class="dialog-heading"><div><div class="eyebrow muted">ADD TO YOUR STORY</div><h2>Import a CSV<span class="heading-period">.</span></h2></div><button class="icon-button" type="button" data-close="import-dialog" aria-label="Close">×</button></div>
+      <p class="dialog-description">Bring in a file using the format described in the README. Nothing is uploaded.</p>
+      <label>CSV file<input id="import-file" type="file" accept=".csv,text/csv" required></label>
+      <label>How should we add these entries?<select id="import-mode"><option value="append">Append to my timeline</option><option value="replace">Replace my timeline</option></select></label>
+      <p class="form-error" id="import-error" role="alert"></p>
+      <div class="dialog-actions"><button class="button button-secondary" type="button" data-close="import-dialog">Cancel</button><button class="button button-primary" type="submit">Import entries <span aria-hidden="true">→</span></button></div>
+    </form>
+  </dialog>
+</body>
+</html>
