@@ -2,25 +2,36 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { parseCSV, validateEntry, displayName, familyGroups, appendUniqueEntries } = require('../timeline-data.js');
+const { parseCSV, toCSV, validateEntry, displayName, familyGroups, appendUniqueEntries } = require('../timeline-data.js');
 const collections = require('../collections.js');
 
-test('parses the bundled example including its blank first row', () => {
-  const csv = fs.readFileSync(path.join(__dirname, '..', 'example-data.csv'), 'utf8');
+test('parses the bundled starter data', () => {
+  const csv = fs.readFileSync(path.join(__dirname, '..', 'starter-data.csv'), 'utf8');
   const entries = parseCSV(csv, 2026);
-  assert.equal(entries.length, 34);
+  assert.equal(entries.length, 4);
   assert.deepEqual(entries.reduce((counts, entry) => {
     counts[entry.type] = (counts[entry.type] || 0) + 1;
     return counts;
-  }, {}), { p: 28, e: 4, t: 2 });
-  assert.equal(entries[0].end, null);
-  assert.equal(displayName(entries[0]), 'Elizabeth Moody → Speten');
+  }, {}), { p: 2, e: 1, t: 1 });
+  assert.equal(displayName(entries[1]), 'Marie Sklodowska → Curie');
 });
 
 test('parses quoted commas, escaped quotes, and embedded newlines', () => {
   const entries = parseCSV('t,"A ""quoted"", thing",1980\r\ne,"First\nsecond",2000,2001', 2026);
   assert.equal(entries[0].name, 'A "quoted", thing');
   assert.equal(entries[1].name, 'First\nsecond');
+});
+
+test('exports all entry types with CSV escaping and preserves them on import', () => {
+  const entries = parseCSV('p,"Ana, María","O""Brien",Jones,1980,\ne,"First\nsecond",2000,2001\nt,Milestone,1990', 2026);
+  const csv = toCSV(entries);
+  assert.equal(csv, '\uFEFFp,"Ana, María","O""Brien",Jones,1980,\r\ne,"First\nsecond",2000,2001\r\nt,Milestone,1990\r\n');
+  assert.deepEqual(parseCSV(csv, 2026), entries);
+});
+
+test('does not export an empty or invalid timeline', () => {
+  assert.throws(() => toCSV([]), /timeline is empty/i);
+  assert.throws(() => toCSV([{ type: 'invalid' }]), /Type must be/);
 });
 
 test('rejects invalid CSV without producing partial results', () => {
@@ -90,9 +101,9 @@ test('duplicate detection compares all relevant fields and skips duplicates with
 });
 
 test('world events collection skips an exact entry from the example', () => {
-  const example = parseCSV(fs.readFileSync(path.join(__dirname, '..', 'example-data.csv'), 'utf8'), 2026);
+  const example = parseCSV(fs.readFileSync(path.join(__dirname, '..', 'starter-data.csv'), 'utf8'), 2026);
   const result = appendUniqueEntries(example, parseCSV(collections.find(collection => collection.id === 'world-events').csv, 2026));
-  assert.equal(result.skipped, 1);
+  assert.equal(result.skipped, 2);
 });
 
 test('new collections skip overlapping events already imported from other collections', () => {
