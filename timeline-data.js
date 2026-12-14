@@ -96,8 +96,16 @@
       const text = value == null ? '' : String(value);
       return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
     };
-    const rows = entries.map(input => {
+    const rows = entries.map((input, index) => {
       const entry = validateEntry(input);
+      const textFields = entry.type === 'p'
+        ? [['first name', entry.firstName], ['birth surname', entry.birthName], ['married surname', entry.marriedName]]
+        : [['name', entry.name]];
+      for (const [label, value] of textFields) {
+        if (/^[\s\u0000-\u001f\u007f-\u009f\u200b-\u200d\u2060\ufeff]*[=+\-@]/u.test(value)) {
+          throw new Error(`Entry ${index + 1} (${displayName(entry)}): ${label} could be interpreted as a spreadsheet formula. Clear filters and edit this entry before exporting.`);
+        }
+      }
       const fields = entry.type === 'p'
         ? [entry.type, entry.firstName, entry.birthName, entry.marriedName, entry.start, entry.end]
         : entry.type === 'e'

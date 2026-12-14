@@ -6,12 +6,12 @@ const vm = require('node:vm');
 const TimelineData = require('../timeline-data.js');
 const TimelineCollections = require('../collections.js');
 
-async function startApp({ saved = null, fetch }) {
+async function startApp({ saved = null, fetch, search = '' }) {
   const nodes = new Map();
   function node(id) {
     if (!nodes.has(id)) {
       nodes.set(id, {
-        value: id === 'type-filter' ? 'all' : '',
+        value: id === 'type-filter' ? 'all' : id === 'search' ? search : '',
         textContent: '',
         classList: { toggle() {} },
         listeners: {},
@@ -49,6 +49,16 @@ test('exporting an empty timeline reports why no file was downloaded', async () 
   const node = await startApp({ saved: '[]', fetch: () => { throw new Error('Should not fetch starter data'); } });
   node('export-csv').listeners.click();
   assert.match(node('status').textContent, /Could not export timeline: The timeline is empty/);
+});
+
+test('export reports a formula-like field even when the entry is hidden', async () => {
+  const node = await startApp({
+    saved: JSON.stringify([{ type: 't', name: '=1+1', start: 2000, end: null }]),
+    search: 'no matches',
+    fetch: () => { throw new Error('Should not fetch starter data'); }
+  });
+  node('export-csv').listeners.click();
+  assert.match(node('status').textContent, /Could not export timeline: Entry 1 .*name could be interpreted as a spreadsheet formula/);
 });
 
 test('invalid saved data still blocks editing rather than being replaced', async () => {

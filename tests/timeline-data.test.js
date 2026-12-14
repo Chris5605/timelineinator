@@ -34,6 +34,29 @@ test('does not export an empty or invalid timeline', () => {
   assert.throws(() => toCSV([{ type: 'invalid' }]), /Type must be/);
 });
 
+test('blocks spreadsheet formulas in every user-controlled text field', () => {
+  const person = { type: 'p', firstName: 'Ada', birthName: 'Smith', marriedName: 'Jones', start: 1980, end: null };
+  for (const [field, label] of [['firstName', 'first name'], ['birthName', 'birth surname'], ['marriedName', 'married surname']]) {
+    for (const prefix of ['=', '+', '-', '@']) {
+      assert.throws(() => toCSV([{ ...person, [field]: `${prefix}formula` }]), new RegExp(`${label} could be interpreted`));
+    }
+  }
+  for (const type of ['e', 't']) {
+    for (const prefix of ['=', '+', '-', '@', ' \t=', '\u0000+', '\u200b-']) {
+      const entry = { type, name: `${prefix}formula`, start: 2000, end: 2001 };
+      assert.throws(() => toCSV([person, entry]), /Entry 2 .*name could be interpreted/);
+    }
+  }
+});
+
+test('preserves imported formula-like text and safely round-trips non-leading operators', () => {
+  const unsafe = parseCSV('t,=1+1,2000', 2026);
+  assert.equal(unsafe[0].name, '=1+1');
+  assert.throws(() => toCSV(unsafe), /spreadsheet formula/);
+  const safe = parseCSV('t,"A, =1+1",2000\ne,Email @ home,2001,2002', 2026);
+  assert.deepEqual(parseCSV(toCSV(safe), 2026), safe);
+});
+
 test('rejects invalid CSV without producing partial results', () => {
   assert.throws(() => parseCSV('t,Good,2000\ne,Bad,2003,2001', 2026), /Line 2: The end year/);
   assert.throws(() => parseCSV('t,"unterminated,2000', 2026), /unterminated quoted field/);
